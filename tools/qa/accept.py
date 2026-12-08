@@ -303,11 +303,14 @@ def main():
         time.sleep(1)
     tap(rid="pdf-hi")
     tap(rid="download-pdf")
-    try:
-        find(rid="retry-download", timeout=60)
-        failed = True
-    except TimeoutError:
-        failed = False
+    failed = False
+    end = time.time() + 60
+    while time.time() < end and not failed:  # the error banner renders below the buttons, often off screen
+        try:
+            scroll_to(rid="retry-download", tries=2)
+            failed = True
+        except TimeoutError:
+            time.sleep(2)
     shot(os.path.join(EVID, "download-failed.png"))
     adb("shell", "cmd", "connectivity", "airplane-mode", "disable")
     adb("shell", "svc", "wifi", "enable", check=False)
@@ -318,6 +321,7 @@ def main():
         time.sleep(1)
     retried = False
     if failed:
+        scroll_to(rid="retry-download")
         tap(rid="retry-download")
         time.sleep(6)
         retried = not exists(rid="retry-download")
