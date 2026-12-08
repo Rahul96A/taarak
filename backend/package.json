@@ -1,0 +1,44 @@
+{
+  "name": "taarak-backend",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24 <25"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run",
+    "dev": "tsx watch src/server.ts",
+    "start": "node dist/src/server.js",
+    "migrate": "node dist/src/db/migrate-cli.js",
+    "import:cities": "tsx scripts/import-geonames.ts",
+    "import:cities:prod": "node dist/scripts/import-geonames.js"
+  },
+  "dependencies": {
+    "@azure/storage-blob": "12.34.0",
+    "@electric-sql/pglite": "0.6.2",
+    "@fastify/helmet": "13.2.1",
+    "@fastify/rate-limit": "11.3.0",
+    "@google-cloud/storage": "9.0.0",
+    "astronomy-engine": "2.1.19",
+    "fastify": "5.12.8",
+    "google-auth-library": "11.4.0",
+    "jose": "6.3.0",
+    "luxon": "3.7.2",
+    "pdfkit": "0.21.0",
+    "pg": "8.23.1",
+    "pino": "10.4.0",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@types/luxon": "3.7.6",
+    "@types/node": "24.19.4",
+    "@types/pdfkit": "0.17.7",
+    "@types/pg": "8.23.1",
+    "tsx": "4.23.15",
+    "typescript": "5.9.3",
+    "vitest": "5.1.2"
+  }
+}

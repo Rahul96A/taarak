@@ -1,0 +1,109 @@
+apply plugin: "com.android.application"
+apply plugin: "org.jetbrains.kotlin.android"
+apply plugin: "com.facebook.react"
+
+react {
+    autolinkLibrariesWithApp()
+}
+
+/** Reads -Pname=value, then the environment variable of the same name. */
+def prop(String name, String fallback = null) {
+    def v = project.findProperty(name) ?: System.getenv(name)
+    return (v == null || v.toString().isEmpty()) ? fallback : v.toString()
+}
+def quoted(String s) { return "\"" + s.replace("\\", "\\\\").replace("\"", "\\\"") + "\"" }
+
+def apiBaseUrl = prop("TAARAK_API_BASE_URL", "https://api.taarak.in")
+def qaApiBaseUrl = prop("TAARAK_QA_API_BASE_URL", "http://10.0.2.2:8080")
+def googleWebClientId = prop("TAARAK_GOOGLE_WEB_CLIENT_ID", "")
+def qaBillingMode = prop("TAARAK_QA_BILLING_MODE", "play")
+
+// Upload key for Play App Signing, supplied only through build secrets (never committed).
+def uploadStoreFile = prop("TAARAK_UPLOAD_STORE_FILE")
+def hasUploadKey = uploadStoreFile != null && file(uploadStoreFile).exists()
+
+def jscFlavor = 'io.github.react-native-community:jsc-android:2026004.+'
+
+android {
+    ndkVersion rootProject.ext.ndkVersion
+    buildToolsVersion rootProject.ext.buildToolsVersion
+    compileSdk rootProject.ext.compileSdkVersion
+
+    namespace "app.taarak.kundali"
+    defaultConfig {
+        applicationId "app.taarak.kundali"
+        minSdkVersion rootProject.ext.minSdkVersion
+        targetSdkVersion rootProject.ext.targetSdkVersion
+        versionCode Integer.parseInt(prop("TAARAK_VERSION_CODE", "1"))
+        versionName prop("TAARAK_VERSION_NAME", "1.0.0")
+        buildConfigField "String", "API_BASE_URL", quoted(apiBaseUrl)
+        buildConfigField "String", "BILLING_MODE", quoted("play")
+        buildConfigField "String", "GOOGLE_WEB_CLIENT_ID", quoted(googleWebClientId)
+        buildConfigField "boolean", "DEV_LOGIN", "false"
+        buildConfigField "boolean", "ALLOW_CLEARTEXT_API", "false"
+    }
+    buildFeatures {
+        buildConfig true
+    }
+    packaging {
+        jniLibs {
+            // Store native libraries uncompressed and page-aligned (required for 16 KB page devices).
+            useLegacyPackaging false
+        }
+    }
+    signingConfigs {
+        debug {
+            storeFile file('debug.keystore')
+            storePassword 'android'
+            keyAlias 'androiddebugkey'
+            keyPassword 'android'
+        }
+        if (hasUploadKey) {
+            upload {
+                storeFile file(uploadStoreFile)
+                storePassword prop("TAARAK_UPLOAD_STORE_PASSWORD")
+                keyAlias prop("TAARAK_UPLOAD_KEY_ALIAS")
+                keyPassword prop("TAARAK_UPLOAD_KEY_PASSWORD")
+            }
+        }
+    }
+    buildTypes {
+        debug {
+            signingConfig signingConfigs.debug
+            buildConfigField "String", "API_BASE_URL", quoted(qaApiBaseUrl)
+            buildConfigField "boolean", "DEV_LOGIN", "true"
+            buildConfigField "boolean", "ALLOW_CLEARTEXT_API", "true"
+        }
+        release {
+            // Unsigned when no upload key is supplied; sign later with jarsigner (see docs/RELEASE.md).
+            signingConfig hasUploadKey ? signingConfigs.upload : null
+            minifyEnabled true
+            shrinkResources true
+            proguardFiles getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro"
+        }
+        qa {
+            initWith release
+            matchingFallbacks = ['release']
+            applicationIdSuffix ".qa"
+            versionNameSuffix "-qa"
+            signingConfig signingConfigs.debug
+            buildConfigField "String", "API_BASE_URL", quoted(qaApiBaseUrl)
+            buildConfigField "String", "BILLING_MODE", quoted(qaBillingMode)
+            buildConfigField "boolean", "DEV_LOGIN", "true"
+            buildConfigField "boolean", "ALLOW_CLEARTEXT_API", "true"
+        }
+    }
+}
+
+dependencies {
+    implementation("com.facebook.react:react-android")
+    implementation("com.android.billingclient:billing:8.3.0")
+    implementation("androidx.credentials:credentials:1.6.0")
+    implementation("androidx.credentials:credentials-play-services-auth:1.6.0")
+    implementation("com.google.android.libraries.identity.googleid:googleid:1.1.1")
+    if (hermesEnabled.toBoolean()) {
+        implementation("com.facebook.react:hermes-android")
+    } else {
+        implementation jscFlavor
+    }
+}

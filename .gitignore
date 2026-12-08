@@ -1,0 +1,27 @@
+# Dependencies and build output
+node_modules/
+backend/dist/
+dist/
+coverage/
+
+# Local data: GeoNames downloads, dev databases, generated PDFs
+backend/.data/
+
+# Secrets: never commit these
+.env
+.env.*
+!.env.example
+*.jks
+*.keystore
+!apps/mobile/android/app/debug.keystore
+keystore.properties
+*service-account*.json
+*-sa.json
+
+# Editors / OS
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+tools/qa/out/
+tools/qa/*.log

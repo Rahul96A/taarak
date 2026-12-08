@@ -1,0 +1,104 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  backend:
+    runs-on: ubuntu-24.04
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24.20.0
+          cache: npm
+          cache-dependency-path: backend/package-lock.json
+      - run: npm ci --no-audit --no-fund
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run build
+      - name: Docker image builds
+        run: docker build -t taarak-api:ci .
+
+  mobile:
+    runs-on: ubuntu-24.04
+    defaults:
+      run:
+        working-directory: apps/mobile
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24.20.0
+          cache: npm
+          cache-dependency-path: apps/mobile/package-lock.json
+      - run: npm ci --no-audit --no-fund
+      - run: npm run typecheck
+      - run: npx jest --ci
+
+  android:
+    needs: mobile
+    runs-on: ubuntu-24.04
+    defaults:
+      run:
+        working-directory: apps/mobile
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24.20.0
+          cache: npm
+          cache-dependency-path: apps/mobile/package-lock.json
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@v4
+      - run: npm ci --no-audit --no-fund
+      - name: QA APK (Play billing, points at TAARAK_QA_API_BASE_URL)
+        working-directory: apps/mobile/android
+        run: ./gradlew assembleQa
+        env:
+          TAARAK_QA_API_BASE_URL: ${{ vars.TAARAK_QA_API_BASE_URL }}
+          TAARAK_GOOGLE_WEB_CLIENT_ID: ${{ vars.TAARAK_GOOGLE_WEB_CLIENT_ID }}
+      - name: Decode upload key (only if the secret is configured)
+        id: key
+        env:
+          KEY_B64: ${{ secrets.TAARAK_UPLOAD_KEYSTORE_B64 }}
+        run: |
+          if [ -n "$KEY_B64" ]; then
+            echo "$KEY_B64" | base64 -d > "$RUNNER_TEMP/upload.jks"
+            echo "path=$RUNNER_TEMP/upload.jks" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Release AAB (signed when the upload key secret exists, unsigned otherwise)
+        working-directory: apps/mobile/android
+        run: ./gradlew bundleRelease
+        env:
+          TAARAK_API_BASE_URL: ${{ vars.TAARAK_API_BASE_URL }}
+          TAARAK_GOOGLE_WEB_CLIENT_ID: ${{ vars.TAARAK_GOOGLE_WEB_CLIENT_ID }}
+          TAARAK_VERSION_CODE: ${{ github.run_number }}
+          TAARAK_UPLOAD_STORE_FILE: ${{ steps.key.outputs.path }}
+          TAARAK_UPLOAD_STORE_PASSWORD: ${{ secrets.TAARAK_UPLOAD_STORE_PASSWORD }}
+          TAARAK_UPLOAD_KEY_ALIAS: ${{ secrets.TAARAK_UPLOAD_KEY_ALIAS }}
+          TAARAK_UPLOAD_KEY_PASSWORD: ${{ secrets.TAARAK_UPLOAD_KEY_PASSWORD }}
+      - name: Remove decoded key
+        if: always()
+        run: rm -f "$RUNNER_TEMP/upload.jks"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: android
+          path: |
+            apps/mobile/android/app/build/outputs/apk/qa/*.apk
+            apps/mobile/android/app/build/outputs/bundle/release/*.aab

@@ -1,0 +1,29 @@
+# Builds the API image and pushes it to GitHub Container Registry (free), for hosts such as
+# Azure Container Apps that pull a prebuilt image. Run it from the Actions tab, or push a tag like api-v1.0.0.
+name: backend-image
+
+on:
+  workflow_dispatch:
+  push:
+    tags: ['api-v*']
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  push:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Log in to ghcr.io
+        run: echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
+      - name: Build and push
+        working-directory: backend
+        run: |
+          IMAGE="ghcr.io/$(echo "${{ github.repository_owner }}" | tr '[:upper:]' '[:lower:]')/taarak-api"
+          TAG="${GITHUB_REF_NAME#api-v}"
+          [ "${{ github.ref_type }}" = "tag" ] || TAG="sha-${GITHUB_SHA::12}"
+          docker build -t "$IMAGE:$TAG" .
+          docker push "$IMAGE:$TAG"
+          echo "Pushed $IMAGE:$TAG" >> "$GITHUB_STEP_SUMMARY"
