@@ -55,7 +55,7 @@ $JWT = New-Secret 48; $DEK = New-Secret 32; $HMAC = New-Secret 48
 
 Save `$PGPW`, `$JWT`, `$DEK` and `$HMAC` in your password manager. `$DEK` encrypts purchase tokens and chat messages in the database; **if you lose it, they can't be decrypted**.
 
-If Azure reports no capacity in Central India, use `southindia` for `$LOC`.
+If the database step fails with `SkuNotAvailable` (B1ms not offered to your subscription in Central India), create only the database in `southindia`: run the `az postgres flexible-server create` command below with `-l southindia`. The API can stay in Central India.
 
 ## 2. Resource group, database and storage
 
@@ -64,13 +64,13 @@ az group create -n $RG -l $LOC
 ```
 
 ```powershell
-az postgres flexible-server create -g $RG -n $PG -l $LOC --tier Burstable --sku-name Standard_B1ms --storage-size 32 --version 17 --admin-user taarakadmin --admin-password $PGPW --public-access 0.0.0.0 --high-availability Disabled --backup-retention 7 --yes
+az postgres flexible-server create -g $RG -n $PG -l $LOC --tier Burstable --sku-name Standard_B1ms --storage-size 32 --version 17 --admin-user taarakadmin --admin-password $PGPW --public-access 0.0.0.0 --backup-retention 7 --yes
 ```
 
 `--public-access 0.0.0.0` adds the firewall rule that admits only Azure services. Then create the database:
 
 ```powershell
-az postgres flexible-server db create -g $RG -s $PG -d taarak
+az postgres flexible-server db create -g $RG --server-name $PG --name taarak
 ```
 ```powershell
 $DBURL = "postgres://taarakadmin:$PGPW@$PG.postgres.database.azure.com:5432/taarak?sslmode=verify-full"

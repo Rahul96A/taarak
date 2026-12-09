@@ -1,13 +1,18 @@
-"""Seeds two approved astrologers with open slots on the local backend (QA data, clearly fictional)."""
+"""Seeds two approved astrologers with open slots (clearly fictional test profiles).
+
+Targets TAARAK_QA_API (default the local backend). TAARAK_SEED_MODERATOR must be listed in the server's
+MODERATOR_EMAILS, and the server needs DEV_LOGIN_ENABLED while seeding. TAARAK_SEED_LABEL tags the names.
+"""
 import datetime as dt
 import sys, os
 sys.path.insert(0, os.path.dirname(__file__))
 from accept import http, login
 
-mod = login("moderator@example.test")
+LABEL = os.environ.get("TAARAK_SEED_LABEL", "QA")
+mod = login(os.environ.get("TAARAK_SEED_MODERATOR", "moderator@example.test"))
 people = [
-    ("meera.qa@example.test", {"displayName": "Acharya Meera (QA)", "bio": "Vedic astrologer focusing on birth charts, dasha timing and marriage matching. Test profile for QA.", "languages": ["hi", "en"], "specialties": ["vedic", "marriage", "career"], "experienceYears": 12}, True),
-    ("karthik.qa@example.test", {"displayName": "Karthik Iyer (QA)", "bio": "KP system and numerology consultations in Tamil and English. Test profile for QA.", "languages": ["ta", "en"], "specialties": ["kp", "numerology"], "experienceYears": 7}, False),
+    ("meera.qa@example.test", {"displayName": f"Acharya Meera ({LABEL})", "bio": "Vedic astrologer focusing on birth charts, dasha timing and marriage matching. Fictional test profile.", "languages": ["hi", "en"], "specialties": ["vedic", "marriage", "career"], "experienceYears": 12}, True),
+    ("karthik.qa@example.test", {"displayName": f"Karthik Iyer ({LABEL})", "bio": "KP system and numerology consultations in Tamil and English. Fictional test profile.", "languages": ["ta", "en"], "specialties": ["kp", "numerology"], "experienceYears": 7}, False),
 ]
 for email, profile, online in people:
     tok = login(email)

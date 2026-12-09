@@ -16,6 +16,16 @@ store/          Listing copy (en, hi), privacy policy, Data safety answers, grap
 tools/          Icon and store-graphic generator
 ```
 
+## Try the demo
+
+Download the APK from [Releases](../../releases/latest) and install it on an Android 7.0+ phone (allow installs from your browser or file manager when Android asks). Tap **Try the demo**.
+
+- It talks to a demo server on Azure. Each phone gets its own random test account, so testers can't see each other's Kundalis.
+- The ₹100 PDF purchase is **simulated**: no Google Play, no money charged. The test build shows a "TEST BILLING" label.
+- Signing out starts a new demo account, and demo data may be reset at any time. Use sample birth details.
+
+This is a test build (`app.taarak.kundali.qa`), separate from the Play Store version. The server setup is in [docs/DEPLOY-AZURE.md](docs/DEPLOY-AZURE.md), with `PLAY_MODE=fake` and `DEMO_LOGIN_ENABLED=true`.
+
 ## Requirements
 
 - Node 24.20, npm 11
