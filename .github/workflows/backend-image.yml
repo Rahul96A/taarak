@@ -24,6 +24,6 @@ jobs:
           IMAGE="ghcr.io/$(echo "${{ github.repository_owner }}" | tr '[:upper:]' '[:lower:]')/taarak-api"
           TAG="${GITHUB_REF_NAME#api-v}"
           [ "${{ github.ref_type }}" = "tag" ] || TAG="sha-${GITHUB_SHA::12}"
-          docker build -t "$IMAGE:$TAG" .
+          docker build --label "org.opencontainers.image.source=${{ github.server_url }}/${{ github.repository }}" -t "$IMAGE:$TAG" .
           docker push "$IMAGE:$TAG"
           echo "Pushed $IMAGE:$TAG" >> "$GITHUB_STEP_SUMMARY"

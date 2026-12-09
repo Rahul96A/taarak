@@ -33,6 +33,7 @@ export function registerRoutes(app: FastifyInstance, deps: Deps): void {
   app.get('/v1/config', async () => ({
     productId: cfg.PLAY_PRODUCT_ID,
     devLogin: cfg.DEV_LOGIN_ENABLED,
+    demoLogin: cfg.DEMO_LOGIN_ENABLED,
     languages: LANGUAGES,
     specialties: SPECIALTIES,
   }));
@@ -48,6 +49,10 @@ export function registerRoutes(app: FastifyInstance, deps: Deps): void {
     if (!cfg.DEV_LOGIN_ENABLED) throw new HttpError(404, 'not_found');
     const b = parse(z.object({ email: z.email().max(200), name: z.string().max(80).default('') }), req.body);
     const user = await auth.upsertDevUser(b.email, b.name);
+    return { user, ...(await auth.issueSession(user.id)) };
+  });
+  app.post('/v1/auth/demo', { config: { rateLimit: { max: 5, timeWindow: '1 minute' } } }, async () => {
+    const user = await auth.createDemoUser();
     return { user, ...(await auth.issueSession(user.id)) };
   });
   app.post('/v1/auth/refresh', authLimit, async (req) => {

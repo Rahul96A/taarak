@@ -124,6 +124,8 @@ class Api {
 
   // ---- Typed endpoints ----
   googleSignIn = (idToken: string) => this.post<Session>('/v1/auth/google', { idToken }, false);
+  demoSignIn = () => this.post<Session>('/v1/auth/demo', {}, false);
+  serverConfig = () => this.request<{ devLogin: boolean; demoLogin?: boolean }>('GET', '/v1/config', undefined, false);
   devSignIn = (email: string) => this.post<Session>('/v1/auth/dev', { email, name: email.split('@')[0] }, false);
   me = () => this.get<{ user: User; astrologerProfile: AstrologerProfile | null; unlockedKundaliIds: string[] }>('/v1/me');
   updateMe = (b: { displayName?: string; locale?: 'en' | 'hi' }) => this.request<{ user: User }>('PATCH', '/v1/me', b);

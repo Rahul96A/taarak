@@ -12,6 +12,7 @@ interface AuthValue {
   purchasesVersion: number;
   signInWithGoogle(): Promise<void>;
   signInDev(email: string): Promise<void>;
+  signInDemo(): Promise<void>;
   signOut(): Promise<void>;
   reloadUser(): Promise<void>;
   deleteAccount(): Promise<void>;
@@ -64,6 +65,12 @@ export function AuthProvider({ children }: { children: React.ReactNode }): React
       },
       async signInDev(email: string) {
         const s = await api.devSignIn(email);
+        await api.adoptSession(s);
+        setUser(s.user);
+        void recover();
+      },
+      async signInDemo() {
+        const s = await api.demoSignIn();
         await api.adoptSession(s);
         setUser(s.user);
         void recover();

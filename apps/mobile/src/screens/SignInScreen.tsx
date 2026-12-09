@@ -1,10 +1,11 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useAuth } from '../auth/Auth';
 import { Banner, Button, Chip, Field, Row } from '../components/ui';
 import { Logo } from '../components/Logo';
 import { useI18n } from '../i18n/I18n';
+import { api } from '../api/client';
 import { appConfig } from '../platform/native';
 import { colors, space, type } from '../theme';
 import { errorText } from './errors';
@@ -17,6 +18,23 @@ export function SignInScreen(): React.JSX.Element {
   const [error, setError] = useState<string | null>(null);
   const [email, setEmail] = useState('');
   const cfg = appConfig();
+  // Test builds ask the server which sign-in it offers: a public demo server allows only random demo accounts.
+  const [server, setServer] = useState<{ devLogin: boolean; demoLogin?: boolean } | null>(null);
+  useEffect(() => {
+    if (!cfg.devLogin) return;
+    let live = true;
+    const load = (attempt: number) =>
+      api.serverConfig().then(
+        (c) => live && setServer(c),
+        () => live && attempt < 5 && setTimeout(() => load(attempt + 1), 3000),
+      );
+    void load(0);
+    return () => {
+      live = false;
+    };
+  }, [cfg.devLogin]);
+  const showDemo = cfg.devLogin && server?.demoLogin === true;
+  const showDevEmail = cfg.devLogin && (server ? server.devLogin : true);
 
   const run = async (fn: () => Promise<void>) => {
     setBusy(true);
@@ -46,7 +64,13 @@ export function SignInScreen(): React.JSX.Element {
         {cfg.googleWebClientId ? (
           <Button title={t('signInGoogle')} onPress={() => run(auth.signInWithGoogle)} loading={busy} testID="google-sign-in" />
         ) : null}
-        {cfg.devLogin ? (
+        {showDemo ? (
+          <View style={{ marginTop: space(3) }}>
+            <Button title={t('tryDemo')} onPress={() => run(auth.signInDemo)} loading={busy} testID="demo-sign-in" />
+            <Text style={[type.small, { textAlign: 'center', marginTop: space(2) }]}>{t('demoNote')}</Text>
+          </View>
+        ) : null}
+        {showDevEmail ? (
           <View style={{ marginTop: space(3) }}>
             <Field label={t('email')} value={email} onChangeText={setEmail} autoCapitalize="none" keyboardType="email-address" testID="dev-email" />
             <Button title={t('signInDev')} variant="secondary" onPress={() => run(() => auth.signInDev(email.trim()))} disabled={!email.includes('@')} loading={busy} testID="dev-sign-in" />

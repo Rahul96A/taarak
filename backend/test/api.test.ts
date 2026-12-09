@@ -36,6 +36,24 @@ describe('auth', () => {
     await off.close();
   });
 
+  it('demo login gives each tester a separate random account, and only when enabled', async () => {
+    expect((await inject('POST', '/v1/auth/demo')).statusCode).toBe(404);
+    const demo = await (await import('./helpers.js')).setup({ DEV_LOGIN_ENABLED: 'false', DEMO_LOGIN_ENABLED: 'true' });
+    try {
+      const cfg = (await demo.app.inject({ method: 'GET', url: '/v1/config' })).json() as { devLogin: boolean; demoLogin: boolean };
+      expect(cfg).toMatchObject({ devLogin: false, demoLogin: true });
+      expect((await demo.app.inject({ method: 'POST', url: '/v1/auth/dev', payload: { email: 'victim@example.com' } })).statusCode).toBe(404);
+      const a = (await demo.app.inject({ method: 'POST', url: '/v1/auth/demo' })).json() as { user: { id: string; email: string }; accessToken: string };
+      const b = (await demo.app.inject({ method: 'POST', url: '/v1/auth/demo' })).json() as { user: { id: string; email: string }; accessToken: string };
+      expect(a.user.email).toMatch(/^demo-[0-9a-f]{32}@demo\.taarak\.example$/);
+      expect(a.user.id).not.toBe(b.user.id);
+      const me = await demo.app.inject({ method: 'GET', url: '/v1/me', headers: { authorization: `Bearer ${b.accessToken}` } });
+      expect((me.json() as { user: { id: string } }).user.id).toBe(b.user.id);
+    } finally {
+      await demo.close();
+    }
+  });
+
   it('production config refuses unsafe settings', async () => {
     const { loadConfig } = await import('../src/config.js');
     const base = {
@@ -46,6 +64,7 @@ describe('auth', () => {
     expect(() => loadConfig(base)).not.toThrow();
     expect(() => loadConfig({ ...base, DEV_LOGIN_ENABLED: 'true' })).toThrow();
     expect(() => loadConfig({ ...base, PLAY_MODE: 'fake' })).toThrow();
+    expect(() => loadConfig({ ...base, DEMO_LOGIN_ENABLED: 'true' })).toThrow();
     expect(() => loadConfig({ ...base, STORAGE_MODE: 'local' })).toThrow();
     expect(() => loadConfig({ ...base, STORAGE_MODE: 'azure', AZURE_STORAGE_CONNECTION_STRING: 'UseDevelopmentStorage=true' })).not.toThrow();
     const key = Buffer.from(JSON.stringify({ client_email: 'play@p.iam.gserviceaccount.com', private_key: 'k' })).toString('base64');

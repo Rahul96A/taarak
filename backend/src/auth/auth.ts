@@ -90,6 +90,13 @@ export class AuthService {
     return this.upsertGoogleUser({ sub: `dev:${email.toLowerCase()}`, email, name });
   }
 
+  /** A new account with a random, unguessable identity, so demo testers can't reach each other's data. */
+  async createDemoUser(): Promise<AuthUser> {
+    if (!this.cfg.DEMO_LOGIN_ENABLED || this.cfg.NODE_ENV === 'production') throw new HttpError(404, 'not_found');
+    const id = randomUUID().replace(/-/g, '');
+    return this.upsertGoogleUser({ sub: `demo:${id}`, email: `demo-${id}@demo.taarak.example`, name: 'Demo user' });
+  }
+
   private async applyModeratorBootstrap(q: Queryable, id: string, email: string): Promise<void> {
     if (this.cfg.MODERATOR_EMAILS.some((m) => m.toLowerCase() === email.toLowerCase())) {
       await q.query(`UPDATE users SET role = 'moderator' WHERE id = $1`, [id]);

@@ -32,6 +32,8 @@ const EnvSchema = z.object({
 
   GOOGLE_OAUTH_CLIENT_IDS: csv,
   DEV_LOGIN_ENABLED: bool.default(false),
+  /** Public demo servers: POST /v1/auth/demo creates a fresh random account per tester. Refused in production. */
+  DEMO_LOGIN_ENABLED: bool.default(false),
   MODERATOR_EMAILS: csv,
 
   PLAY_PACKAGE_NAME: z.string().default('app.taarak.kundali'),
@@ -70,6 +72,7 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
   const cfg = parsed.data;
   if (cfg.NODE_ENV === 'production') {
     if (cfg.DEV_LOGIN_ENABLED) throw new Error('DEV_LOGIN_ENABLED must be false in production');
+    if (cfg.DEMO_LOGIN_ENABLED) throw new Error('DEMO_LOGIN_ENABLED must be false in production');
     if (cfg.PLAY_MODE !== 'google') throw new Error('PLAY_MODE must be "google" in production');
     if (cfg.DATABASE_URL.startsWith('pglite:')) throw new Error('Use PostgreSQL in production');
     if (cfg.STORAGE_MODE === 'local') throw new Error('STORAGE_MODE must be "gcs" or "azure" in production');
