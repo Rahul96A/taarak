@@ -91,6 +91,7 @@ cd apps/mobile && npm run typecheck && npx jest    # date/time parsing, purchase
 - [docs/DEPLOY-AZURE.md](docs/DEPLOY-AZURE.md): Azure free tier: Container Apps, PostgreSQL flexible server, private Blob container, scheduled reconcile job
 - [docs/RELEASE.md](docs/RELEASE.md): building, upload-key signing, target API and 16 KB checks
 - [docs/PLAY_CONSOLE.md](docs/PLAY_CONSOLE.md): `kundali_pdf_export` product, license testers, acceptance test
+- [docs/LAUNCH.md](docs/LAUNCH.md): what is live in production and the remaining Play Store steps, in order
 - [docs/ACCURACY.md](docs/ACCURACY.md): ephemeris, ayanamsa, comparison with Swiss Ephemeris
 
 ## Licences and attributions

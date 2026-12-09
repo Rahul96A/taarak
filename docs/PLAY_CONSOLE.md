@@ -1,5 +1,7 @@
 # Play Console setup and purchase testing
 
+> Launch status and the remaining steps in order: [LAUNCH.md](LAUNCH.md).
+
 ## 1. Create the app
 
 1. In Play Console, choose *Create app*. Set the name to **Taarak – Kundali & Astrology**, the default language to English (India) – en-IN, *App*, *Free*, and accept the declarations.
