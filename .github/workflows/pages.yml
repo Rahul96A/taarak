@@ -1,0 +1,43 @@
+name: Website (privacy policy)
+
+on:
+  push:
+    branches: [main]
+    paths: [site/**, store/privacy-policy.md, .github/workflows/pages.yml]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      # store/privacy-policy.md stays the single source; it is copied in at build time.
+      - name: Add the privacy policy page
+        run: |
+          mkdir -p site/privacy
+          { printf -- '---\nlayout: default\ntitle: Privacy policy\n---\n\n'; cat store/privacy-policy.md; } > site/privacy/index.md
+      - uses: actions/configure-pages@v5
+      - uses: actions/jekyll-build-pages@v1
+        with:
+          source: ./site
+          destination: ./_site
+      - uses: actions/upload-pages-artifact@v4
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

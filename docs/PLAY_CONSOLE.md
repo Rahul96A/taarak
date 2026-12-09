@@ -7,7 +7,7 @@
    - The package name **`app.taarak.kundali`** is now permanent.
    - You can't create in-app products until an AAB that includes the Billing Library has been uploaded. This one does: `com.android.billingclient:billing:8.3.0` adds the `BILLING` permission.
 3. Complete *App content*:
-   - Privacy policy: the URL where `store/privacy-policy.md` is published.
+   - Privacy policy: `https://rahul96a.github.io/taarak/privacy/` (published from `store/privacy-policy.md` by `.github/workflows/pages.yml`).
    - App access: give the reviewer a test Google account or the steps they need.
    - Ads: **No ads**.
    - Content rating: run the IARC questionnaire. Taarak has user-to-user chat; it has no gambling and no violence.
@@ -16,7 +16,7 @@
    - Government apps: No.
    - Financial features: None.
    - Health: None.
-   - Account deletion URL: `https://api.<your-domain>/account-deletion`.
+   - Account deletion URL: `https://taarak-api.salmongrass-d23275af.centralindia.azurecontainerapps.io/account-deletion`.
 4. Under *Store presence → Main store listing*, use the copy in `store/listing-en.md`, then add Hindi (hi-IN) from `store/listing-hi.md`. Upload:
    - `store/graphics/play-icon-512.png`
    - `store/graphics/feature-graphic-1024x500.png`

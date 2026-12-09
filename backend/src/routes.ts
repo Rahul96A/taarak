@@ -268,7 +268,7 @@ export function registerRoutes(app: FastifyInstance, deps: Deps): void {
   // ---------- Public pages required by Play ----------
   app.get('/account-deletion', async (_req, reply) => {
     reply.type('text/html; charset=utf-8');
-    return ACCOUNT_DELETION_HTML;
+    return accountDeletionHtml(cfg.PRIVACY_CONTACT_EMAIL, cfg.PRIVACY_POLICY_URL);
   });
 
   // ---------- Local QA only: drive the fake Play backend ----------
@@ -301,12 +301,20 @@ export function registerRoutes(app: FastifyInstance, deps: Deps): void {
   }
 }
 
-const ACCOUNT_DELETION_HTML = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+const esc = (v: string): string => v.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
+
+function accountDeletionHtml(contactEmail: string | undefined, privacyUrl: string): string {
+  const offApp = contactEmail
+    ? `e-mail <a href="mailto:${esc(contactEmail)}?subject=Account%20deletion">${esc(contactEmail)}</a> from the Google account you sign in with`
+    : 'write to the contact e-mail shown on the Taarak listing in Google Play, from the Google account you sign in with';
+  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Taarak - Delete your account</title><style>body{font-family:system-ui,sans-serif;max-width:680px;margin:40px auto;padding:0 20px;color:#1F1B3A;line-height:1.55}h1{color:#2B2160}</style></head>
 <body><h1>Delete your Taarak account</h1>
 <p><b>In the app:</b> open <i>Profile &rarr; Delete account</i>, type DELETE and confirm. Deletion is immediate.</p>
-<p><b>Without the app:</b> e-mail <a href="mailto:privacy@taarak.in?subject=Account%20deletion">privacy@taarak.in</a> from the Google account you sign in with. We verify ownership and delete within 30 days.</p>
+<p><b>Without the app:</b> ${offApp}. We verify ownership and delete within 30 days.</p>
 <h2>What is deleted</h2><ul><li>Your profile and sign-in identifiers</li><li>All Kundalis, birth details and generated PDF reports</li><li>Bookings and chat messages, and your astrologer profile if you have one</li></ul>
 <h2>What is kept</h2><p>Records of Google Play purchases (order id, amount, date) are kept for up to 8 years for tax and refund obligations, with your name, e-mail and birth details removed.</p>
 <p>हिंदी: ऐप में <i>प्रोफ़ाइल &rarr; खाता हटाएँ</i> चुनें। आपकी कुंडलियाँ, जन्म विवरण, PDF, बुकिंग और चैट तुरंत हटा दिए जाते हैं।</p>
+<p><a href="${esc(privacyUrl)}">Privacy policy</a></p>
 </body></html>`;
+}

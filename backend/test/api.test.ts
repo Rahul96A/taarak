@@ -235,6 +235,8 @@ describe('account deletion', () => {
     const r = await inject('GET', '/account-deletion');
     expect(r.statusCode).toBe(200);
     expect(r.body).toContain('Delete your Taarak account');
+    expect(r.body).not.toContain('taarak.in');
+    expect(r.body).toContain('https://rahul96a.github.io/taarak/privacy/');
   });
 });
 

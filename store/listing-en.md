@@ -42,5 +42,5 @@ Taarak is for cultural and entertainment purposes. It does not give medical, leg
 **Category:** Lifestyle
 **Tags:** Astrology, Horoscope, Kundali
 **Contact email:** <support@your-domain>
-**Website:** https://<your-domain>
-**Privacy policy:** https://<your-domain>/privacy
+**Website:** https://rahul96a.github.io/taarak/
+**Privacy policy:** https://rahul96a.github.io/taarak/privacy/

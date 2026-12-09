@@ -58,6 +58,10 @@ const EnvSchema = z.object({
   AZURE_STORAGE_CONTAINER: z.string().default('reports'),
 
   PUBLIC_BASE_URL: z.string().default('http://localhost:8080'),
+  /** Shown on the public account-deletion page for deletion requests made without the app. */
+  PRIVACY_CONTACT_EMAIL: z.string().email().optional(),
+  /** Public privacy policy page, linked from the account-deletion page. */
+  PRIVACY_POLICY_URL: z.string().url().default('https://rahul96a.github.io/taarak/privacy/'),
 });
 
 export type Config = z.infer<typeof EnvSchema>;

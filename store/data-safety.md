@@ -4,7 +4,7 @@
 
 **Is all of the user data collected by your app encrypted in transit?** Yes (HTTPS only; the release build blocks cleartext traffic)
 
-**Do you provide a way for users to request that their data is deleted?** Yes. In the app under *Profile → Delete account*, and on the web at `https://api.<your-domain>/account-deletion`.
+**Do you provide a way for users to request that their data is deleted?** Yes. In the app under *Profile → Delete account*, and on the web at `https://taarak-api.salmongrass-d23275af.centralindia.azurecontainerapps.io/account-deletion`.
 
 ## Data types
 

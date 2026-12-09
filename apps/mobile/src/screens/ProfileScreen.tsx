@@ -10,7 +10,7 @@ import type { RootStack } from '../navigation';
 import { appConfig } from '../platform/native';
 import { colors, radius, space, type } from '../theme';
 
-export const PRIVACY_URL = 'https://taarak.in/privacy';
+export const PRIVACY_URL = 'https://rahul96a.github.io/taarak/privacy/';
 
 export function ProfileScreen(): React.JSX.Element {
   const nav = useNavigation<NativeStackNavigationProp<RootStack>>();

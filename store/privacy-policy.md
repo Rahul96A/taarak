@@ -1,8 +1,8 @@
 # Taarak Privacy Policy
 
-_Last updated: 8 December 2026_
+_Last updated: 9 December 2026_
 
-Taarak ("we", "us") is published by **<Legal entity name>**, <registered address>, India. This policy explains what the Taarak Android app and its servers collect, why, and the choices you have. It covers the Digital Personal Data Protection Act, 2023 and the Information Technology Act, 2000 and its rules.
+Taarak ("we", "us") is published by **[Publisher name, to be completed]**, [registered address, to be completed], India. This policy explains what the Taarak Android app and its servers collect, why, and the choices you have. It covers the Digital Personal Data Protection Act, 2023 and the Information Technology Act, 2000 and its rules.
 
 ## What we collect
 
@@ -30,7 +30,7 @@ We don't sell personal data or share it for advertising. We use these service pr
 
 - **Google Play**: payment processing and purchase verification.
 - **Google Sign-In**: authentication.
-- **Google Cloud** (region asia-south1, Mumbai): hosting, database and file storage.
+- **Microsoft Azure** (Central India and South India regions): hosting, database and file storage.
 
 An astrologer you book sees your messages in that booking and the display name on your account. Astrologers do not see your Kundalis unless you type details into the chat.
 
@@ -39,7 +39,7 @@ We may disclose data when Indian law requires it.
 ## Keeping and deleting data
 
 - Your data is kept while your account exists.
-- **Delete your account** from *Profile → Delete account* in the app, or at `https://api.<your-domain>/account-deletion`. This immediately and permanently deletes:
+- **Delete your account** from *Profile → Delete account* in the app, or at [taarak-api.salmongrass-d23275af.centralindia.azurecontainerapps.io/account-deletion](https://taarak-api.salmongrass-d23275af.centralindia.azurecontainerapps.io/account-deletion). This immediately and permanently deletes:
   - your profile and sessions
   - every Kundali and its birth details
   - generated PDFs
@@ -50,9 +50,9 @@ We may disclose data when Indian law requires it.
 
 ## Your rights
 
-You can access, correct or delete your data in the app. To ask about your data, or to nominate someone to act for you, email **<privacy@your-domain>**.
+You can access, correct or delete your data in the app. To ask about your data, or to nominate someone to act for you, email **[contact email, to be completed]**.
 
-**Grievance Officer:** <Name>, <privacy@your-domain>, <address>. We acknowledge grievances within 24 hours and resolve them within 15 days.
+**Grievance Officer:** [name, contact email and postal address, to be completed]. We acknowledge grievances within 24 hours and resolve them within 15 days.
 
 ## Children
 
