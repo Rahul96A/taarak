@@ -1,6 +1,6 @@
 # Play Store launch: status and remaining steps
 
-_Updated 9 December 2026._
+_Updated 10 December 2026._
 
 ## Already live
 
@@ -11,6 +11,7 @@ _Updated 9 December 2026._
 | Website and privacy policy (GitHub Pages, built from `store/privacy-policy.md`) | `https://rahul96a.github.io/taarak/` and `https://rahul96a.github.io/taarak/privacy/` |
 | Google Cloud project | `taarak-prod-dd7214` |
 | Play Developer API service account | `taarak-play@taarak-prod-dd7214.iam.gserviceaccount.com` (its key is stored only as an Azure secret and outside the repo) |
+| Google sign-in Web client | `308391126827-6hmbm2156fdmp276hvd74gf2855mg0bo.apps.googleusercontent.com` |
 | Pub/Sub push service account | `taarak-push@taarak-prod-dd7214.iam.gserviceaccount.com` |
 
 The production API runs with `NODE_ENV=production` and `PLAY_MODE=google`. Dev and demo sign-in are off. Payment notifications without a valid Google token are rejected. Reports go to their own private storage account.
@@ -25,30 +26,18 @@ The demo server and its APK are unchanged.
 
 ## Remaining, in order
 
-### 1. Google sign-in client (blocks the release AAB)
+### 1. Google sign-in client: done
 
-1. Open Google Cloud Console for project `taarak-prod-dd7214`.
-2. Go to *Google Auth Platform → Branding*:
-   - App name: **Taarak**
-   - Support email: your address
-   - Home page: `https://rahul96a.github.io/taarak/`
-   - Privacy policy: `https://rahul96a.github.io/taarak/privacy/`
-3. Under *Audience*, choose **External** and publish the app. The `openid`, `email` and `profile` scopes need no verification.
-4. Under *Clients → Create client*, choose **Web application** and name it `Taarak server`. Copy the client ID.
-5. Put the client ID in `backend/.env.azure-prod` as `GOOGLE_WEB_CLIENT_ID=…`, then update the API and its jobs:
+Google Auth Platform is set up and **In production** (External audience, home page and privacy policy as above). The Web client `Taarak server` has the ID `308391126827-6hmbm2156fdmp276hvd74gf2855mg0bo.apps.googleusercontent.com`. Client IDs are not secret. The production API and its jobs already use it.
 
-```powershell
-$ID = "<web-client-id>.apps.googleusercontent.com"
-az containerapp update -g taarak-demo-rg -n taarak-api --set-env-vars "GOOGLE_OAUTH_CLIENT_IDS=$ID"
-foreach ($j in "taarak-prod-migrate","taarak-prod-import-cities","taarak-prod-reconcile") { az containerapp job update -g taarak-demo-rg -n $j --set-env-vars "GOOGLE_OAUTH_CLIENT_IDS=$ID" }
-```
+The Android OAuth clients come later, in step 4, because they need the Play app signing key's SHA-1.
 
 ### 2. Release AAB pointed at production
 
 Run this from `apps/mobile/android`. To sign during the build, add the upload-key properties from [RELEASE.md](RELEASE.md#2a-sign-during-the-build-recommended).
 
 ```powershell
-.\gradlew bundleRelease "-PTAARAK_API_BASE_URL=https://taarak-api.salmongrass-d23275af.centralindia.azurecontainerapps.io" "-PTAARAK_GOOGLE_WEB_CLIENT_ID=$ID" -PTAARAK_VERSION_CODE=10 -PTAARAK_VERSION_NAME=1.0.0
+.\gradlew bundleRelease "-PTAARAK_API_BASE_URL=https://taarak-api.salmongrass-d23275af.centralindia.azurecontainerapps.io" "-PTAARAK_GOOGLE_WEB_CLIENT_ID=308391126827-6hmbm2156fdmp276hvd74gf2855mg0bo.apps.googleusercontent.com" -PTAARAK_VERSION_CODE=10 -PTAARAK_VERSION_NAME=1.0.0
 ```
 
 The output is `app/build/outputs/bundle/release/app-release.aab`.
